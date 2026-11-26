@@ -852,6 +852,13 @@ struct netif *nif;
 }
 //-------------------------------------------------------------------------------------------------
 //Init function
+static void ICACHE_FLASH_ATTR router_init_done(void)
+{
+    if (config.use_ap) {
+        netif_set_default(&sl_netif);
+    }
+}
+
 void ICACHE_FLASH_ATTR  user_init()
 {
 #ifdef ENABLE_HAYES
@@ -939,6 +946,7 @@ void ICACHE_FLASH_ATTR  user_init()
 	IP4_ADDR(&netmask, 255, 255, 255, 0);
 	netif_add (&sl_netif, &config.ip_addr, &netmask, &config.ip_addr_peer, &int_no, slipif_init, ip_input);
 	netif_set_up(&sl_netif);
+        netif_set_default(&sl_netif);
 
 	// enable NAT on the AP interface
 	//IP4_ADDR(&my_ip, 192, 168, 4, 1);
@@ -981,4 +989,5 @@ void ICACHE_FLASH_ATTR  user_init()
 
     //Start our user task
     system_os_task(user_procTask, user_procTaskPrio,user_procTaskQueue, user_procTaskQueueLen);
+    system_init_done_cb(router_init_done);
 }
